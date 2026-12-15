@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Market Alerts — Mon espace</title>
+  <meta name="theme-color" content="#0a1a33">
+  <!-- Applique le thème mémorisé AVANT l'affichage (évite un flash de couleur) -->
+  <script>try{if(localStorage.getItem("ma_theme")==="classique")document.documentElement.dataset.theme="classique"}catch(e){}</script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="dot"></span> Market Alerts</div>
+      <div class="row">
+        <button id="bell" class="btn btn-sm bell" type="button" title="Messages">🔔<span class="count" hidden></span></button>
+        <button id="theme-btn" class="btn btn-sm theme-btn" type="button"></button>
+        <a id="admin-link" class="btn btn-sm" href="admin.html" hidden>Admin</a>
+        <small id="who"></small>
+        <button id="logout" class="btn btn-sm" type="button" title="Déconnexion">⏻ <span class="label">Déconnexion</span></button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button data-tab="alertes">🎯 Alertes prix</button>
+      <button data-tab="strategies">📈 Stratégies</button>
+      <button data-tab="notifications">🔔 Notifications</button>
+      <button data-tab="cle">🔑 Clé API</button>
+      <button data-tab="historique">🕘 Historique</button>
+      <button data-tab="messages">✉️ Messages</button>
+    </nav>
+
+    <main class="container">
+      <section data-panel="alertes"></section>
+      <section data-panel="strategies" hidden></section>
+      <section data-panel="notifications" hidden></section>
+      <section data-panel="cle" hidden></section>
+      <section data-panel="historique" hidden></section>
+      <section data-panel="messages" hidden></section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

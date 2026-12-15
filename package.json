@@ -1,0 +1,9 @@
+{
+  "name": "market-alerts-web",
+  "private": true,
+  "type": "module",
+  "description": "Site + API (Cloudflare Pages Functions) du système d'alertes de marché",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  }
+}

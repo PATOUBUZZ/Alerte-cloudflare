@@ -1,0 +1,7 @@
+# Copie en .dev.vars pour `npm run dev` (wrangler pages dev). Ne jamais publier.
+DATABASE_URL=postgresql://app_api:MOT_DE_PASSE@ep-xxxx-pooler.eu-central-1.aws.neon.tech/neondb?sslmode=require
+SESSION_SECRET=remplace-par-une-longue-chaine-aleatoire
+KEY_ENCRYPTION_SECRET=remplace-par-32-octets-en-base64
+ENGINE_TOKEN=remplace-par-un-jeton-aleatoire
+GOOGLE_CLIENT_ID=xxxxxxxx.apps.googleusercontent.com
+ADMIN_EMAILS=ton.adresse@gmail.com

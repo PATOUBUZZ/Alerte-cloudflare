@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Market Alerts — Connexion</title>
+  <meta name="theme-color" content="#0a1a33">
+  <!-- Applique le thème mémorisé AVANT l'affichage (évite un flash de couleur) -->
+  <script>try{if(localStorage.getItem("ma_theme")==="classique")document.documentElement.dataset.theme="classique"}catch(e){}</script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="login">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:1rem">
+        <div class="brand"><span class="dot"></span> Market Alerts</div>
+        <button id="theme-btn" class="btn btn-sm theme-btn" type="button"></button>
+      </div>
+      <h1>Connexion</h1>
+      <p class="muted">Alertes de prix Forex, Crypto et Indices sur Telegram et sur ton téléphone.
+        Aucun mot de passe : connecte-toi avec ton compte Gmail.</p>
+      <div id="google-btn" style="display:flex;justify-content:center;min-height:44px;margin-top:1rem"></div>
+      <p id="status" class="muted" style="text-align:center"></p>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderGoogleButton } from "./js/auth.js";
+    import { loadProfile } from "./js/guard.js";
+    import { toast } from "./js/ui.js";
+    import { mountThemeButton } from "./js/theme.js";
+
+    mountThemeButton(document.getElementById("theme-btn")); // non connecté : mémorisé dans le navigateur
+
+    // Déjà connecté → direction l'espace utilisateur
+    if (await loadProfile()) location.replace("app.html");
+
+    const status = document.getElementById("status");
+    try {
+      await renderGoogleButton(
+        document.getElementById("google-btn"),
+        () => { status.textContent = "Connexion réussie…"; location.replace("app.html"); },
+        (err) => toast(err.message, "err"),
+      );
+    } catch (err) {
+      status.textContent = err.message;
+    }
+  </script>
+</body>
+</html>

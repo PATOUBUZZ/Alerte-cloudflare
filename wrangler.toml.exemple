@@ -1,0 +1,30 @@
+# FICHIER FACULTATIF (déploiement en ligne de commande uniquement).
+# Avec le déploiement par GitHub + tableau de bord Cloudflare, NE PAS le
+# renommer en wrangler.toml : sinon Cloudflare ignore les réglages du tableau de bord.
+
+# Configuration Cloudflare Pages (site statique + API dans functions/)
+name = "market-alerts"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Petit stockage clé/valeur utilisé pour ne PAS réveiller Neon inutilement :
+#   config_version   → change à chaque modification (le moteur le surveille)
+#   engine_heartbeat → dernier signe de vie du moteur
+# Crée-le avec : npx wrangler kv namespace create CONFIG_KV
+# puis colle l'id ci-dessous.
+[[kv_namespaces]]
+binding = "CONFIG_KV"
+id = "COLLE_ICI_L_ID_DU_NAMESPACE_KV"
+
+# Variables NON secrètes (les secrets se mettent avec
+# `npx wrangler pages secret put NOM` ou dans le tableau de bord) :
+[vars]
+GOOGLE_CLIENT_ID = "xxxxxxxx.apps.googleusercontent.com"
+ADMIN_EMAILS = "ton.adresse@gmail.com"
+
+# SECRETS à définir (jamais dans ce fichier) :
+#   DATABASE_URL          chaîne de connexion Neon (rôle app_api, "pooled")
+#   SESSION_SECRET        48+ caractères aléatoires (signature des cookies)
+#   KEY_ENCRYPTION_SECRET 32 octets en base64 — IDENTIQUE dans engine/.env
+#   ENGINE_TOKEN          jeton partagé avec le moteur (engine/.env)
