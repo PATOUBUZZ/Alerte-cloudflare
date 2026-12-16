@@ -6,15 +6,41 @@
 
 import { get } from "./api.js";
 import { esc, fmtDate } from "./ui.js";
+import { abonnementActif, ouvrirOnglet } from "./abonnementEtat.js";
 
 const num = (v) => (v == null ? "—" : Number(Number(v).toPrecision(6)).toString());
 
 const SOURCE_LABEL = { price_alert: "Alerte prix", confluence: "Confluence", divergence: "Divergence", test: "Test" };
 
-export async function renderHistory(container) {
-  const { signals } = await get("/signals");
+/**
+ * Mode abonnement, compte non abonné : aperçu des derniers signaux envoyés
+ * aux abonnés, SANS les niveaux (l'API ne les renvoie pas).
+ */
+async function apercuAbonnes() {
+  try {
+    const { signaux, total_30j } = await get("/signaux/apercu");
+    if (!signaux.length) return "";
+    return `<div class="card teaser">
+      <div class="row"><h2>Derniers signaux des abonnés</h2><span class="spacer"></span>
+        <span class="badge">${total_30j} en 30 jours</span></div>
+      ${signaux.map((s) => `<div class="list-item">
+        <div class="main"><div class="title">${esc(s.symbol)} · ${esc(s.timeframe || "")}
+          ${s.kind === "invalidation" ? " · tendance invalidée" : ""}</div>
+          <div class="sub blurred" aria-hidden="true">Entrée 0000.00 · SL 0000.00 · TP 0000.00</div>
+          <small>${fmtDate(s.created_at)}</small></div>
+        <span class="badge blurred" aria-hidden="true">ACHAT</span></div>`).join("")}
+      <button class="btn btn-primary btn-block" type="button" data-go-abo style="margin-top:.75rem">🔓 Débloquer les signaux</button>
+    </div>`;
+  } catch {
+    return "";
+  }
+}
 
-  container.innerHTML = `
+export async function renderHistory(container, profile) {
+  const { signals } = await get("/signals");
+  const teaser = abonnementActif() && !profile?.has_strategy_access ? await apercuAbonnes() : "";
+
+  container.innerHTML = teaser + `
     <div class="card">
       <h2>Historique des signaux</h2>
       ${signals.length ? signals.map((s) => {
@@ -30,4 +56,5 @@ export async function renderHistory(container) {
         </div>`;
       }).join("") : '<div class="empty">Aucun signal pour le moment.</div>'}
     </div>`;
+  container.querySelector("[data-go-abo]")?.addEventListener("click", () => ouvrirOnglet("abonnement"));
 }

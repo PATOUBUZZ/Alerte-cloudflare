@@ -8,7 +8,15 @@
   <!-- Applique le thème mémorisé AVANT l'affichage (évite un flash de couleur) -->
   <script>try{if(localStorage.getItem("ma_theme")==="classique")document.documentElement.dataset.theme="classique"}catch(e){}</script>
   <meta name="robots" content="noindex">
-  <link rel="icon" href="icons/icon-192.png">
+  <!-- Application installable (PWA) -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Market Alerts">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="application-name" content="Market Alerts">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,6 +24,7 @@
     <header class="topbar">
       <div class="brand"><span class="dot" style="background:var(--warn);box-shadow:0 0 10px var(--warn)"></span> Administration</div>
       <div class="row">
+        <button data-install class="btn btn-sm" type="button" hidden title="Installer l'application">📲 <span class="label">Installer</span></button>
         <button id="theme-btn" class="btn btn-sm theme-btn" type="button"></button>
         <a class="btn btn-sm" href="app.html" title="Mon espace">👤 <span class="label">Mon espace</span></a>
         <small id="who"></small>
@@ -25,6 +34,7 @@
 
     <nav class="tabs">
       <button data-tab="tableau">📊 Tableau de bord</button>
+      <button data-tab="abonnement">💳 Abonnement</button>
       <button data-tab="utilisateurs">👥 Utilisateurs</button>
       <button data-tab="strategies">📈 Stratégies</button>
       <button data-tab="symboles">💱 Symboles</button>
@@ -36,6 +46,7 @@
 
     <main class="container">
       <section data-panel="tableau"></section>
+      <section data-panel="abonnement" hidden></section>
       <section data-panel="utilisateurs" hidden></section>
       <section data-panel="strategies" hidden></section>
       <section data-panel="symboles" hidden></section>

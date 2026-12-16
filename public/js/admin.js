@@ -7,6 +7,7 @@
    chaque appel que le compte connecté a le rôle 'admin'.
    ===================================================================== */
 
+import { initPwa } from "./pwa.js";
 import { signOut } from "./auth.js";
 import { requireAdmin } from "./guard.js";
 import { del, get, patch, post } from "./api.js";
@@ -15,6 +16,8 @@ import { renderBacktests } from "./backtests.js";
 import { renderBroadcasts } from "./adminBroadcasts.js";
 import { mountThemeButton, syncFromProfile } from "./theme.js";
 import { DEFAULT_PARAMS } from "./strategyDefaults.js";
+import { CONFIG } from "./config.js";
+import { renderAdminAbonnement } from "./adminAbonnement.js";
 
 const TIMEFRAMES = ["1min", "5min", "15min", "30min", "1h", "4h", "1day"];
 
@@ -320,9 +323,11 @@ const RENDERERS = {
   tableau: renderDashboard, utilisateurs: renderUsers, strategies: renderStrategies,
   symboles: renderSymbols, backtests: renderBacktests, signaux: renderSignals, journal: renderLog,
   notifications: (el) => { const id = PRESELECT_USER; PRESELECT_USER = null; return renderBroadcasts(el, id); },
+  abonnement: renderAdminAbonnement,
 };
 
 async function main() {
+  initPwa();          // service worker, bouton « Installer », bandeau hors ligne
   ME = await requireAdmin();
   if (!ME) return;
   document.getElementById("who").textContent = ME.email;
@@ -330,6 +335,12 @@ async function main() {
   document.getElementById("app").hidden = false;
   syncFromProfile(ME);
   mountThemeButton(document.getElementById("theme-btn"), (theme) => patch("/settings", { theme }));
+
+  // Onglet « Abonnement » seulement si le mode est activé dans js/config.js
+  if (!CONFIG.MODE_ABONNEMENT) {
+    document.querySelector('.tabs [data-tab="abonnement"]')?.remove();
+    document.querySelector('[data-panel="abonnement"]')?.remove();
+  }
 
   setupTabs(document.querySelector(".tabs"), async (name) => {
     const panel = document.querySelector(`[data-panel="${name}"]`);
@@ -342,4 +353,8 @@ async function main() {
   });
 }
 
-main();
+// Hors ligne au démarrage : page dédiée plutôt qu'un écran vide
+main().catch((err) => {
+  if (!navigator.onLine) location.replace("/offline.html");
+  else console.error(err);
+});

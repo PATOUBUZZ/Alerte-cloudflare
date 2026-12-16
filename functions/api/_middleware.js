@@ -15,8 +15,10 @@ const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
 export async function onRequest(context) {
   try {
     const { request } = context;
-    const isEngine = new URL(request.url).pathname.startsWith("/api/engine/");
-    if (!SAFE_METHODS.includes(request.method) && !isEngine &&
+    const path = new URL(request.url).pathname;
+    // Routes à jeton (moteur, réveil externe) : pas de cookie, donc pas de CSRF possible
+    const isToken = path.startsWith("/api/engine/") || path.startsWith("/api/cron/");
+    if (!SAFE_METHODS.includes(request.method) && !isToken &&
         request.headers.get("x-requested-with") !== "fetch") {
       throw new HttpError(403, "Requête refusée (CSRF)");
     }

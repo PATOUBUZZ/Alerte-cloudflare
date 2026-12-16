@@ -1,0 +1,36 @@
+{
+  "id": "/app.html",
+  "name": "Market Alerts — Alertes de marché",
+  "short_name": "Market Alerts",
+  "description": "Alertes de prix et signaux de trading (Forex, or, crypto, indices) sur Telegram et en notification.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/app.html?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0a1a33",
+  "theme_color": "#0a1a33",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Mes alertes", "short_name": "Alertes", "url": "/app.html#alertes",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Historique des signaux", "short_name": "Historique", "url": "/app.html#historique",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Messages", "short_name": "Messages", "url": "/app.html#messages",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "/icons/capture-mobile.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow",
+      "label": "Signaux avec entrée, stop et objectif" },
+    { "src": "/icons/capture-pc.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide",
+      "label": "Espace personnel" }
+  ]
+}

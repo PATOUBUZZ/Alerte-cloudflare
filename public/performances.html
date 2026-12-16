@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1a33">
+  <script>try{if(localStorage.getItem("ma_theme")==="classique")document.documentElement.dataset.theme="classique"}catch(e){}</script>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Performances des signaux</title>
+</head>
+<body>
+  <header class="topbar no-print">
+    <a class="brand" href="/" style="color:inherit;text-decoration:none"><span class="dot"></span> <span data-nom>Market Alerts</span></a>
+    <div class="row"><button id="theme-btn" class="btn btn-sm theme-btn" type="button"></button>
+      <a class="btn btn-sm" href="app.html">Mon espace</a></div>
+  </header>
+  <main class="page" id="perf"><div class="empty">Chargement…</div></main>
+  <script type="module" src="js/performances.js"></script>
+</body>
+</html>

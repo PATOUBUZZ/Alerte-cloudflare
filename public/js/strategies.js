@@ -9,6 +9,7 @@
 
 import { del, get, put } from "./api.js";
 import { esc, fmtDate, toast } from "./ui.js";
+import { abonnementActif, etatAbonnement, ouvrirOnglet } from "./abonnementEtat.js";
 
 const TYPE_LABEL = {
   confluence: "3 confluences (MA + RSI + ATR)",
@@ -17,6 +18,24 @@ const TYPE_LABEL = {
 
 export async function renderStrategies(container, profile) {
   const data = await get("/strategies");
+  if (data.locked && abonnementActif()) {
+    // Mode abonnement : on propose les offres (et l'essai gratuit s'il est disponible)
+    const abo = etatAbonnement();
+    container.innerHTML = `
+      <div class="card locked">
+        <div class="icon">🔒</div>
+        <h2>Les signaux sont réservés aux abonnés</h2>
+        <p class="muted">Chaque signal donne le sens, le prix d'entrée, le stop loss et l'objectif,
+          envoyés sur Telegram et sur ton téléphone dès la clôture de la bougie.</p>
+        <div class="row center-row" style="margin-top:1rem">
+          ${abo?.moi?.essai_disponible ? `<button class="btn btn-primary" type="button" data-go-abo>🎁 Essai gratuit ${abo.essai_jours} jours</button>` : ""}
+          <button class="btn ${abo?.moi?.essai_disponible ? "" : "btn-primary"}" type="button" data-go-abo>Voir les offres</button>
+          <a class="btn" href="performances.html">📊 Performances</a>
+        </div>
+      </div>`;
+    container.querySelectorAll("[data-go-abo]").forEach((b) => b.addEventListener("click", () => ouvrirOnglet("abonnement")));
+    return;
+  }
   if (data.locked) {
     container.innerHTML = `
       <div class="card locked">
