@@ -7,6 +7,9 @@
       stratégie bougie par bougie et simule les trades (≈ 20 s à 1 min).
    3. Lire les résultats : statistiques, courbe de capital, liste des trades,
       et comparaison réglage / vérification si le découpage est activé.
+   4. Exporter plusieurs backtests d'un coup : cases à cocher dans
+      l'historique → résumés copiés, fichier .txt unique ou tableau
+      comparatif .csv (Excel).
    ===================================================================== */
 
 import { del, get, post } from "./api.js";
@@ -70,6 +73,10 @@ function statCards(s) {
     ${card("Pertes consécutives max.", s.max_consecutive_losses ?? 0)}
     ${card("Durée moy. (bougies)", num(s.avg_bars_held, 1))}
     ${s.exits_cross ? card("Sorties sur croisement", s.exits_cross) : ""}
+    ${s.breakevens ? card("Sorties au point d'entrée", s.breakevens) : ""}
+    ${s.orders_filled !== undefined ? card("Ordres limites exécutés", `${s.orders_filled} / ${(s.orders_filled ?? 0) + (s.orders_expired ?? 0) + (s.orders_cancelled ?? 0)}`) : ""}
+    ${s.orders_expired ? card("Ordres expirés", s.orders_expired) : ""}
+    ${s.orders_cancelled ? card("Ordres annulés", s.orders_cancelled) : ""}
   </div>`;
 }
 
@@ -90,7 +97,7 @@ function splitTable(st) {
 
 function tradesTable(trades) {
   if (!trades?.length) return '<div class="empty">Aucun trade sur la période.</div>';
-  const label = { tp: "Objectif", sl: "Stop", cross: "Croisement MA", end: "Ouvert (fin)" };
+  const label = { tp: "Objectif", sl: "Stop", be: "Point d'entrée", cross: "Croisement MA", end: "Ouvert (fin)" };
   const rows = trades.slice(-100).reverse().map((t) => `<tr>
     <td>${fmtDate(t.entry_time)}</td>
     <td><span class="badge ${t.direction}">${t.direction === "buy" ? "ACHAT" : "VENTE"}</span></td>
@@ -140,6 +147,9 @@ function summaryText(b) {
     s.in_sample ? line("Réglage (début)", s.in_sample) : "",
     s.out_of_sample ? line("Vérification (fin)", s.out_of_sample) : "",
     `Achats ${s.buys ?? 0} | ventes ${s.sells ?? 0} | sorties sur croisement ${s.exits_cross ?? 0} | durée moyenne ${s.avg_bars_held ?? "—"} bougies`,
+    s.breakevens ? `Sorties au point d'entrée : ${s.breakevens}` : "",
+    s.orders_filled !== undefined
+      ? `Ordres limites : ${s.orders_filled} exécutés | ${s.orders_expired ?? 0} expirés | ${s.orders_cancelled ?? 0} annulés` : "",
   ].filter((x) => x !== "").join("\n");
 }
 
@@ -149,6 +159,27 @@ function tradesCsv(trades) {
   const cols = ["signal_time", "entry_time", "direction", "entry", "stop", "target", "exit_time", "exit", "result", "r", "bars_held"];
   const head = ["Signal", "Entrée (heure)", "Sens", "Prix d'entrée", "Stop", "Objectif", "Sortie (heure)", "Prix de sortie", "Résultat", "R", "Bougies"];
   const rows = (trades || []).map((t) => cols.map((c) => (typeof t[c] === "number" ? fr(t[c]) : (t[c] ?? ""))).join(";"));
+  return "\ufeff" + [head.join(";"), ...rows].join("\r\n");
+}
+
+/** Tableau comparatif de plusieurs backtests (une ligne par test), Excel français. */
+const V4_KEYS = ["atr_max_ratio", "confirm_close_ratio", "entry_mode", "pullback_atr", "limit_bars", "breakeven_r", "max_losses_per_day"];
+function comparisonCsv(list) {
+  const fr = (v) => (v === null || v === undefined ? ""
+    : typeof v === "number" || /^-?\d+(\.\d+)?$/.test(String(v)) ? String(Number(v)).replace(".", ",")
+      : String(v).replace(/;/g, ","));
+  const part = (st) => [st?.trades, st?.win_rate, st?.profit_factor, st?.avg_r, st?.return_pct, st?.max_drawdown_pct, st?.max_consecutive_losses];
+  const head = ["Date", "Test", "Actif", "UT", "Bougies", "Spread",
+    "Trades", "Réussite %", "PF", "R moyen", "Rendement %", "Drawdown %", "Pertes consécutives max",
+    "Vérif. trades", "Vérif. réussite %", "Vérif. PF", "Vérif. R moyen", "Vérif. rendement %", "Vérif. drawdown %", "Vérif. pertes consécutives",
+    "Sorties au point d'entrée", "Ordres exécutés", "Ordres expirés", "Ordres annulés", ...V4_KEYS];
+  const rows = list.map((b) => {
+    const s = b.stats || {};
+    const p = b.params || {};
+    return [(b.created_at || "").slice(0, 16).replace("T", " "), b.label || b.strategy_name, b.symbol, b.timeframe, s.bars ?? b.bars, b.spread,
+      ...part(s), ...part(s.out_of_sample), s.breakevens ?? "", s.orders_filled ?? "", s.orders_expired ?? "", s.orders_cancelled ?? "",
+      ...V4_KEYS.map((k) => p[k] ?? "")].map(fr).join(";");
+  });
   return "\ufeff" + [head.join(";"), ...rows].join("\r\n");
 }
 
@@ -263,12 +294,22 @@ export async function renderBacktests(el) {
     <div id="bt-detail"></div>
     <div class="card">
       <h2>Historique des backtests</h2>
+      ${backtests.some((b) => b.status === "done") ? `<div class="row" id="bt-multi" style="margin-bottom:.6rem">
+        <button class="btn btn-sm" data-sel="all">☑ Tout cocher</button>
+        <button class="btn btn-sm" data-sel="none">☐ Tout décocher</button>
+        <span class="muted" id="bt-count">0 sélectionné</span>
+        <span class="spacer"></span>
+        <button class="btn btn-sm" data-exp="copy">📋 Copier les résumés</button>
+        <button class="btn btn-sm" data-exp="txt">📥 Résumés (.txt)</button>
+        <button class="btn btn-sm" data-exp="csv">📥 Tableau comparatif (.csv Excel)</button>
+      </div>` : ""}
       ${backtests.length ? `<div class="table-wrap"><table id="bt-list">
-        <tr><th>Date</th><th>Test</th><th>Statut</th><th>Trades</th><th>Réussite</th><th>PF</th><th>Rendement</th><th>Drawdown</th></tr>
+        <tr><th></th><th>Date</th><th>Test</th><th>Statut</th><th>Trades</th><th>Réussite</th><th>PF</th><th>Rendement</th><th>Drawdown</th></tr>
         ${backtests.map((b) => {
           const s = b.stats || {};
           const [label, cls] = STATUS[b.status];
           return `<tr data-id="${b.id}" style="cursor:pointer">
+            <td>${b.status === "done" ? `<input type="checkbox" class="bt-pick" value="${b.id}" aria-label="Sélectionner ce backtest" style="width:22px;height:22px">` : ""}</td>
             <td>${fmtDate(b.created_at)}</td>
             <td><b>${esc(b.label || b.strategy_name)}</b><br><small>${esc(b.symbol)} ${esc(b.timeframe)}</small></td>
             <td><span class="badge ${cls}">${label}</span></td>
@@ -283,7 +324,44 @@ export async function renderBacktests(el) {
   const detail = el.querySelector("#bt-detail");
   const refreshList = () => renderBacktests(el).catch((err) => toast(err.message, "err"));
 
+  // Export de plusieurs backtests à la fois (données déjà chargées : aucun appel en plus)
+  const picks = () => [...el.querySelectorAll(".bt-pick:checked")].map((c) => backtests.find((b) => b.id === c.value))
+    .filter(Boolean).reverse();                       // du plus ancien au plus récent : ordre de lancement
+  const count = () => {
+    const n = el.querySelectorAll(".bt-pick:checked").length;
+    const c = el.querySelector("#bt-count");
+    if (c) c.textContent = `${n} sélectionné${n > 1 ? "s" : ""}`;
+  };
+  el.querySelector("#bt-list")?.addEventListener("change", count);
+  el.querySelector("#bt-multi")?.addEventListener("click", async (e) => {
+    const sel = e.target.closest("[data-sel]")?.dataset.sel;
+    if (sel) {
+      el.querySelectorAll(".bt-pick").forEach((c) => { c.checked = sel === "all"; });
+      count();
+      return;
+    }
+    const exp = e.target.closest("[data-exp]")?.dataset.exp;
+    if (!exp) return;
+    const list = picks();
+    if (!list.length) { toast("Coche d'abord les backtests à exporter", "err"); return; }
+    const stamp = new Date().toLocaleDateString("fr-CA");
+    const txt = list.map((b, i) => `===== ${i + 1}/${list.length} =====\n${summaryText(b)}`).join("\n\n");
+    if (exp === "copy") {
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast(`${list.length} résumés copiés : colle-les dans ta discussion`, "ok");
+      } catch {
+        download(`backtests_${stamp}.txt`, txt, "text/plain;charset=utf-8");
+      }
+    } else if (exp === "txt") {
+      download(`backtests_${list.length}_resumes_${stamp}.txt`, txt, "text/plain;charset=utf-8");
+    } else {
+      download(`backtests_${list.length}_comparatif_${stamp}.csv`, comparisonCsv(list), "text/csv;charset=utf-8");
+    }
+  });
+
   el.querySelector("#bt-list")?.addEventListener("click", (e) => {
+    if (e.target.closest(".bt-pick")) return;        // cocher ne doit pas ouvrir le détail
     const id = e.target.closest("tr[data-id]")?.dataset.id;
     if (id) showDetail(detail, id, refreshList).then(() => detail.scrollIntoView({ behavior: "smooth" })).catch((err) => toast(err.message, "err"));
   });
