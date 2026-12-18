@@ -18,7 +18,7 @@
    Changer CACHE_VERSION force le nettoyage des anciens caches.
    ===================================================================== */
 
-const CACHE_VERSION = "ma-v3";
+const CACHE_VERSION = "ma-v4";
 const PRECACHE = [
   "/", "/index.html", "/app.html", "/admin.html", "/offline.html", "/css/style.css", "/manifest.json",
   "/performances.html", "/cgu.html",

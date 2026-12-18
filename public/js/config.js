@@ -6,10 +6,10 @@
 
 export const CONFIG = {
   // Google Cloud Console > Identifiants > ID client OAuth (type "Application Web")
-  GOOGLE_CLIENT_ID: "xxxxxxxx.apps.googleusercontent.com",
+  GOOGLE_CLIENT_ID: "67641581687-5hf0hvgheel1eajvra83goddpfmj7qkc.apps.googleusercontent.com",
 
   // npx web-push generate-vapid-keys  →  "Public Key"
-  VAPID_PUBLIC_KEY: "VOTRE_CLE_VAPID_PUBLIQUE",
+  VAPID_PUBLIC_KEY: "BKxzR3JliBbIWvnYVEk31jwisz9N4dsY02HWeqKSxIMIHLK5ciapbqiwAf0iASSqetNCk4OTJY4MGTwf2fb_LCU",
 
   // Nom du bot créé avec @BotFather (sans @)
   TELEGRAM_BOT_USERNAME: "MonAlerteBot",
@@ -26,5 +26,5 @@ export const CONFIG = {
   // Admin > Abonnement > Réglages > « Ventes ouvertes » (côté serveur :
   // c'est lui qui autorise les paiements, sans redéployer le site).
   // ---------------------------------------------------------------------
-  MODE_ABONNEMENT: false,
+  MODE_ABONNEMENT: true,
 };
