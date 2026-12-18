@@ -162,6 +162,23 @@ function tradesCsv(trades) {
   return "\ufeff" + [head.join(";"), ...rows].join("\r\n");
 }
 
+/** Tous les trades de plusieurs backtests dans un seul fichier (une colonne « Test » en tête). */
+function allTradesCsv(list) {
+  const fr = (v) => (v === null || v === undefined ? "" : String(v).replace(".", ","));
+  const cols = ["signal_time", "entry_time", "direction", "entry", "stop", "target", "exit_time", "exit", "result", "r", "bars_held"];
+  const head = ["N°", "Test", "Actif", "UT", "Signal", "Entrée (heure)", "Sens", "Prix d'entrée", "Stop", "Objectif",
+    "Sortie (heure)", "Prix de sortie", "Résultat", "R", "Bougies"];
+  const rows = [];
+  list.forEach((b, i) => {
+    const nom = String(b.label || b.strategy_name || "").replace(/;/g, ",");
+    for (const t of b.trades || []) {
+      rows.push([i + 1, nom, b.symbol, b.timeframe,
+        ...cols.map((c) => (typeof t[c] === "number" ? fr(t[c]) : (t[c] ?? "")))].join(";"));
+    }
+  });
+  return "\ufeff" + [head.join(";"), ...rows].join("\r\n");
+}
+
 /** Tableau comparatif de plusieurs backtests (une ligne par test), Excel français. */
 const V4_KEYS = ["atr_max_ratio", "confirm_close_ratio", "entry_mode", "pullback_atr", "limit_bars", "breakeven_r", "max_losses_per_day"];
 function comparisonCsv(list) {
@@ -302,6 +319,7 @@ export async function renderBacktests(el) {
         <button class="btn btn-sm" data-exp="copy">📋 Copier les résumés</button>
         <button class="btn btn-sm" data-exp="txt">📥 Résumés (.txt)</button>
         <button class="btn btn-sm" data-exp="csv">📥 Tableau comparatif (.csv Excel)</button>
+        <button class="btn btn-sm" data-exp="trades">📥 Tous les trades (.csv Excel)</button>
       </div>` : ""}
       ${backtests.length ? `<div class="table-wrap"><table id="bt-list">
         <tr><th></th><th>Date</th><th>Test</th><th>Statut</th><th>Trades</th><th>Réussite</th><th>PF</th><th>Rendement</th><th>Drawdown</th></tr>
@@ -346,6 +364,30 @@ export async function renderBacktests(el) {
     if (!list.length) { toast("Coche d'abord les backtests à exporter", "err"); return; }
     const stamp = new Date().toLocaleDateString("fr-CA");
     const txt = list.map((b, i) => `===== ${i + 1}/${list.length} =====\n${summaryText(b)}`).join("\n\n");
+    if (exp === "trades") {
+      // Les trades ne sont pas dans la liste : on charge le détail de chaque backtest, l'un après l'autre
+      const btn = e.target.closest("[data-exp]");
+      const avant = btn.textContent;
+      btn.disabled = true;
+      try {
+        const complets = [];
+        for (const [k, b] of list.entries()) {
+          btn.textContent = `Chargement ${k + 1}/${list.length}…`;
+          const { backtest } = await get(`/admin/backtests/${b.id}`);
+          complets.push(backtest);
+        }
+        const nb = complets.reduce((n, b) => n + (b.trades || []).length, 0);
+        download(`backtests_${list.length}_trades_${stamp}.csv`, allTradesCsv(complets), "text/csv;charset=utf-8");
+        const anciens = complets.filter((b) => (b.trades || []).length < (b.stats?.trades || 0)).length;
+        toast(`${nb} trades exportés` + (anciens ? ` (${anciens} backtest(s) anciens incomplets : relance-les)` : ""), anciens ? "err" : "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = avant;
+      }
+      return;
+    }
     if (exp === "copy") {
       try {
         await navigator.clipboard.writeText(txt);
