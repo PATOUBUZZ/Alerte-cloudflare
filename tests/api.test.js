@@ -125,6 +125,7 @@ before(async () => {
   await pool.query(readFileSync(new URL("../../database/migrations/004_backtests.sql", import.meta.url), "utf8"));
   await pool.query(readFileSync(new URL("../../database/migrations/005_backtests_long.sql", import.meta.url), "utf8"));
   await pool.query(readFileSync(new URL("../../database/migrations/006_notifications_theme.sql", import.meta.url), "utf8"));
+  await pool.query(readFileSync(new URL("../../database/migrations/008_ipa.sql", import.meta.url), "utf8"));
   resetJwksCache();
   env = {
     __sql: { query: async (t, p = []) => (await pool.query(t, p)).rows },
@@ -247,6 +248,18 @@ test("admin : stratégies, symboles, garde-fous", async () => {
   assert.equal((await call(env, "PATCH", `/api/admin/strategies/${created.body.id}`, { cookie: a, body: { is_active: false } })).status, 200);
   assert.equal((await call(env, "POST", "/api/admin/strategies", { cookie: a, body: { name: "X", type: "magie", symbol_id: 1, timeframe: "5min" } })).status, 400);
   assert.equal((await call(env, "DELETE", `/api/admin/strategies/${created.body.id}`, { cookie: a })).status, 200);
+  // Stratégie IPA : création, puis réglages refusés
+  const ipa = await call(env, "POST", "/api/admin/strategies", { cookie: a, body: {
+    name: "IPA M15", type: "ipa", symbol_id: symbols[0].id, timeframe: "15min",
+    params: { setup: "both", session_filter: true, sessions: ["07:00-10:00"], min_rr: 2 } } });
+  assert.equal(ipa.status, 201, JSON.stringify(ipa.body));
+  for (const bad of [{ setup: "magie" }, { entry_level: "haut" }, { sessions: ["7h-10h"] }, { swing_bars: 0 },
+    { session_filter: true, sessions: [] }, { premium_discount: "oui" }]) {
+    const r = await call(env, "POST", "/api/admin/strategies", { cookie: a, body: {
+      name: "IPA X", type: "ipa", symbol_id: symbols[0].id, timeframe: "15min", params: bad } });
+    assert.equal(r.status, 400, JSON.stringify(bad));
+  }
+  assert.equal((await call(env, "DELETE", `/api/admin/strategies/${ipa.body.id}`, { cookie: a })).status, 200);
 
   assert.equal((await call(env, "POST", "/api/admin/symbols", { cookie: a, body: { symbol: "nzd/usd", display_name: "Kiwi", market: "forex" } })).status, 201);
   assert.equal((await call(env, "POST", "/api/admin/symbols", { cookie: a, body: { symbol: "NZD/USD", display_name: "Kiwi", market: "forex" } })).status, 409);

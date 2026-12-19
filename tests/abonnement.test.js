@@ -203,6 +203,15 @@ test("montants exacts (BigInt) et calcul des sorties", () => {
   const t = { direction: "buy", entree: 100, stop: 98.5, objectif: 103 };
   assert.equal(chercherSortie(t, [{ t: 1, high: 101, low: 99 }, { t: 2, high: 103.2, low: 100 }]).statut, "tp");
   assert.equal(chercherSortie(t, [{ t: 1, high: 103.5, low: 98 }]).statut, "sl", "les deux dans la même bougie → stop");
+  // Stop au point d'entrée (+1 R) : actif à partir de la bougie qui suit l'entrée
+  const be = { direction: "buy", entree: 100, stop: 98, objectif: 106 };
+  const s1 = chercherSortie(be, [{ t: 1, high: 102.5, low: 99 }, { t: 2, high: 103, low: 101 }, { t: 3, high: 101, low: 99.9 }], { beR: 1 });
+  assert.equal(s1.statut, "sl"); assert.equal(s1.sortie, 100); assert.equal(calculerR("buy", 100, 98, s1.sortie), 0);
+  assert.equal(chercherSortie(be, [{ t: 1, high: 102.5, low: 99.5 }, { t: 2, high: 101, low: 99.9 }], { beR: 1 }), null,
+    "seuil atteint sur la bougie d'entrée : pas encore déplacé");
+  // Bougie d'exécution d'un ordre limite : l'objectif n'y compte pas, le stop si
+  assert.equal(chercherSortie(be, [{ t: 1, high: 107, low: 99 }], { bougieExecution: true }), null);
+  assert.equal(chercherSortie(be, [{ t: 1, high: 107, low: 97 }], { bougieExecution: true }).statut, "sl");
   assert.equal(calculerR("buy", 100, 98.5, 103), 2);
   assert.equal(calculerR("sell", 100, 101.5, 101.5), -1);
 });

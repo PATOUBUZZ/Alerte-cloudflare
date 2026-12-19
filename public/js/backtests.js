@@ -180,7 +180,9 @@ function allTradesCsv(list) {
 }
 
 /** Tableau comparatif de plusieurs backtests (une ligne par test), Excel français. */
-const V4_KEYS = ["atr_max_ratio", "confirm_close_ratio", "entry_mode", "pullback_atr", "limit_bars", "breakeven_r", "max_losses_per_day"];
+const V4_KEYS = ["atr_max_ratio", "confirm_close_ratio", "entry_mode", "pullback_atr", "limit_bars", "breakeven_r", "max_losses_per_day", "pivot_filter", "pivot_clearance_r"];
+// Réglages propres à la stratégie IPA (colonnes vides pour les autres types)
+const IPA_KEYS = ["setup", "entry_level", "swing_bars", "min_rr", "max_rr", "fallback_rr", "premium_discount", "session_filter", "htf_filter", "htf_timeframe", "prev_day_liquidity"];
 function comparisonCsv(list) {
   const fr = (v) => (v === null || v === undefined ? ""
     : typeof v === "number" || /^-?\d+(\.\d+)?$/.test(String(v)) ? String(Number(v)).replace(".", ",")
@@ -189,13 +191,13 @@ function comparisonCsv(list) {
   const head = ["Date", "Test", "Actif", "UT", "Bougies", "Spread",
     "Trades", "Réussite %", "PF", "R moyen", "Rendement %", "Drawdown %", "Pertes consécutives max",
     "Vérif. trades", "Vérif. réussite %", "Vérif. PF", "Vérif. R moyen", "Vérif. rendement %", "Vérif. drawdown %", "Vérif. pertes consécutives",
-    "Sorties au point d'entrée", "Ordres exécutés", "Ordres expirés", "Ordres annulés", ...V4_KEYS];
+    "Sorties au point d'entrée", "Ordres exécutés", "Ordres expirés", "Ordres annulés", ...V4_KEYS, "Type", ...IPA_KEYS];
   const rows = list.map((b) => {
     const s = b.stats || {};
     const p = b.params || {};
     return [(b.created_at || "").slice(0, 16).replace("T", " "), b.label || b.strategy_name, b.symbol, b.timeframe, s.bars ?? b.bars, b.spread,
       ...part(s), ...part(s.out_of_sample), s.breakevens ?? "", s.orders_filled ?? "", s.orders_expired ?? "", s.orders_cancelled ?? "",
-      ...V4_KEYS.map((k) => p[k] ?? "")].map(fr).join(";");
+      ...V4_KEYS.map((k) => p[k] ?? ""), b.type ?? "", ...IPA_KEYS.map((k) => (b.type === "ipa" ? p[k] ?? "" : ""))].map(fr).join(";");
   });
   return "\ufeff" + [head.join(";"), ...rows].join("\r\n");
 }

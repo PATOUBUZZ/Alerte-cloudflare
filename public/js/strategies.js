@@ -1,5 +1,5 @@
 /* =====================================================================
-   strategies.js — Stratégies intégrées (confluence, divergence).
+   strategies.js — Stratégies intégrées (confluence, divergence, IPA).
 
    Règle : les signaux ne sont envoyés qu'aux comptes autorisés par
    l'administrateur. Sans autorisation, l'onglet affiche un message et
@@ -14,6 +14,7 @@ import { abonnementActif, etatAbonnement, ouvrirOnglet } from "./abonnementEtat.
 const TYPE_LABEL = {
   confluence: "3 confluences (MA + RSI + ATR)",
   divergence: "Divergence RSI + support/résistance",
+  ipa: "IPA : liquidité, structure, FVG / order block",
 };
 
 export async function renderStrategies(container, profile) {

@@ -10,7 +10,11 @@ import { abonnementActif, ouvrirOnglet } from "./abonnementEtat.js";
 
 const num = (v) => (v == null ? "—" : Number(Number(v).toPrecision(6)).toString());
 
-const SOURCE_LABEL = { price_alert: "Alerte prix", confluence: "Confluence", divergence: "Divergence", test: "Test" };
+const SOURCE_LABEL = { price_alert: "Alerte prix", confluence: "Confluence", divergence: "Divergence", ipa: "IPA", test: "Test" };
+
+// Messages de suivi d'un signal (options de la stratégie)
+const KIND_LABEL = { invalidation: "tendance invalidée", fill: "ordre exécuté", expired: "ordre expiré",
+  cancel: "ordre à annuler", breakeven: "stop au point d'entrée" };
 
 /**
  * Mode abonnement, compte non abonné : aperçu des derniers signaux envoyés
@@ -25,7 +29,7 @@ async function apercuAbonnes() {
         <span class="badge">${total_30j} en 30 jours</span></div>
       ${signaux.map((s) => `<div class="list-item">
         <div class="main"><div class="title">${esc(s.symbol)} · ${esc(s.timeframe || "")}
-          ${s.kind === "invalidation" ? " · tendance invalidée" : ""}</div>
+          ${KIND_LABEL[s.kind] ? ` · ${KIND_LABEL[s.kind]}` : ""}</div>
           <div class="sub blurred" aria-hidden="true">Entrée 0000.00 · SL 0000.00 · TP 0000.00</div>
           <small>${fmtDate(s.created_at)}</small></div>
         <span class="badge blurred" aria-hidden="true">ACHAT</span></div>`).join("")}
@@ -49,7 +53,7 @@ export async function renderHistory(container, profile) {
         return `<div class="list-item">
           <div class="main">
             <div class="title">${esc(s.title)}</div>
-            <div class="sub">${esc(s.message)}${sl != null ? `<br>Entrée ≈ <span class="mono">${num(s.price)}</span> · SL <span class="mono">${num(sl)}</span> · TP <span class="mono">${num(tp)}</span>` : ""}</div>
+            <div class="sub">${esc(s.message)}${sl != null ? `<br>${s.payload?.limit_price != null && (s.payload?.kind ?? "entry") === "entry" ? "Limite" : "Entrée ≈"} <span class="mono">${num(s.price)}</span> · SL <span class="mono">${num(sl)}</span> · TP <span class="mono">${num(tp)}</span>` : ""}</div>
             <small>${fmtDate(s.created_at)} · ${SOURCE_LABEL[s.source] || s.source}${s.timeframe ? " · " + esc(s.timeframe) : ""}</small>
           </div>
           <span class="badge ${dir}">${s.direction === "buy" ? "ACHAT" : s.direction === "sell" ? "VENTE" : "INFO"}</span>

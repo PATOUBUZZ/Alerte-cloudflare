@@ -12,7 +12,7 @@ export async function onRequestGet(context) {
   const signals = await sql.query(`
     select id, source, symbol, timeframe, direction, price, title, message, payload, created_at
     from signals
-    where user_id = $1 or ($2 and source in ('confluence', 'divergence'))
+    where user_id = $1 or ($2 and source::text in ('confluence', 'divergence', 'ipa'))
     order by created_at desc limit 60`, [user.id, hasStrategyAccess(user)]);
   return json({ signals });
 }

@@ -151,7 +151,8 @@ async function renderStrategies(el) {
           <div><label>Nom</label><input name="name" required maxlength="80"></div>
           <div><label>Type</label><select name="type">
             <option value="confluence">3 confluences (MA + RSI + ATR)</option>
-            <option value="divergence">Divergence RSI + S/R</option></select></div>
+            <option value="divergence">Divergence RSI + S/R</option>
+            <option value="ipa">IPA : liquidité, structure, FVG / order block</option></select></div>
           <div><label>Symbole</label><select name="symbol_id">${symbols.map((s) =>
             `<option value="${s.id}">${esc(s.symbol)}${s.is_active ? "" : " (inactif)"}</option>`).join("")}</select></div>
           <div><label>Unité de temps</label><select name="timeframe">${TIMEFRAMES.map((t) =>
