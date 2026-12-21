@@ -216,6 +216,7 @@ async function showDetail(box, id, onDeleted) {
       <span class="badge ${cls}">${label}</span></div>
     <p class="muted">${esc(b.symbol)} · ${esc(b.timeframe)} · ${esc(b.type)} · ${b.bars} bougies demandées${s.bars ? ` (${s.bars} obtenues)` : ""} ·
       risque ${num(b.risk_percent)} % par trade · spread ${num(b.spread, 6)}
+      · source : ${b.data_source === "csv_mt5" ? `CSV MT5${b.data_file ? " (" + esc(b.data_file) + ")" : ""}` : "Twelve Data"}
       ${s.period_start ? `<br>Période : ${fmtDate(s.period_start)} → ${fmtDate(s.period_end)}` : ""}</p>
     ${b.status === "error" ? `<p style="color:var(--sell)">${esc(b.error)}</p>` : ""}
     ${b.status === "pending" || b.status === "running"
@@ -294,6 +295,12 @@ export async function renderBacktests(el) {
           <div><label>Stratégie</label><select name="strategy_id">${strategies.map((s) =>
             `<option value="${s.id}">${esc(s.name)} — ${esc(s.symbol)} ${esc(s.timeframe)}</option>`).join("")}</select></div>
           <div><label>Libellé (facultatif)</label><input name="label" maxlength="80" placeholder="ex. EMA 9/21 au lieu de 20/50"></div>
+          <div><label>Source des bougies</label><select name="data_source">
+            <option value="twelvedata" selected>Twelve Data (API)</option>
+            <option value="csv_mt5">Fichier CSV MetaTrader 5 (sur le PC du moteur)</option></select></div>
+          <div id="bt-file-wrap" hidden><label>Nom du fichier CSV</label>
+            <input name="data_file" maxlength="116" placeholder="ex. XAUUSD_M15_202612180100_202612182245.csv">
+            <small class="muted">Nom seul, dans le dossier MT5_CSV_DIR du PC. Vide = CSV le plus récent « SYMBOLE_UT_*.csv ».</small></div>
           <div><label>Durée testée</label><select name="duration">
             <option value="60">2 mois</option><option value="91">3 mois</option><option value="182">6 mois</option>
             <option value="365" selected>1 an</option><option value="730">2 ans</option><option value="0">Personnalisée</option></select></div>
@@ -307,7 +314,7 @@ export async function renderBacktests(el) {
         </div>
         <div><label>Paramètres testés (JSON) — modifiables sans changer la stratégie</label><textarea name="params"></textarea></div>
         <div class="row"><button class="btn btn-primary" type="submit">Lancer le backtest</button>
-          <small class="muted">Coût : 1 crédit Twelve Data. Le moteur doit être en marche.</small></div>
+          <small class="muted" id="bt-note">Coût : 1 crédit Twelve Data. Le moteur doit être en marche.</small></div>
       </form>` : '<div class="empty">Crée d\'abord une stratégie dans l\'onglet Stratégies.</div>'}
     </div>
     <div id="bt-detail"></div>
@@ -422,12 +429,22 @@ export async function renderBacktests(el) {
 
   // Durée → nombre de bougies (Forex et indices fermés le week-end)
   const TF_SECONDS = { "1min": 60, "5min": 300, "15min": 900, "30min": 1800, "1h": 3600, "4h": 14400, "1day": 86400 };
+  const isCsv = () => f("data_source").value === "csv_mt5";
   const showCost = () => {
     const bars = Number(f("bars").value) || 0;
     const credits = Math.max(1, Math.ceil(bars / 5000));
-    el.querySelector("#bt-cost").textContent =
-      `≈ ${credits} crédit(s) Twelve Data${credits > 8 ? ", plus de 1 min de téléchargement" : ""}`;
+    el.querySelector("#bt-cost").textContent = isCsv()
+      ? "Aucun crédit Twelve Data : au plus les dernières bougies du fichier"
+      : `≈ ${credits} crédit(s) Twelve Data${credits > 8 ? ", plus de 1 min de téléchargement" : ""}`;
   };
+  const showSource = () => {
+    el.querySelector("#bt-file-wrap").hidden = !isCsv();
+    el.querySelector("#bt-note").textContent = isCsv()
+      ? "Lecture locale du CSV, sans crédit. Le moteur doit tourner sur le PC qui contient le fichier."
+      : "Coût : 1 crédit Twelve Data. Le moteur doit être en marche.";
+    showCost();
+  };
+  f("data_source").addEventListener("change", showSource);
   const fillBars = () => {
     const days = Number(f("duration").value);
     const s = strategies.find((x) => x.id === f("strategy_id").value);
@@ -441,6 +458,7 @@ export async function renderBacktests(el) {
   f("duration").addEventListener("change", fillBars);
   f("bars").addEventListener("input", () => { f("duration").value = "0"; showCost(); });
   fillBars();
+  showSource();
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -455,6 +473,8 @@ export async function renderBacktests(el) {
         risk_percent: Number(f("risk_percent").value),
         initial_capital: Number(f("initial_capital").value),
         split_ratio: Number(f("split_ratio").value),
+        data_source: f("data_source").value,
+        data_file: isCsv() ? f("data_file").value.trim() || null : null,
         params,
       });
       toast("Backtest lancé : résultat dans 20 s à 1 min", "ok");
