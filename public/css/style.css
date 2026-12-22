@@ -418,7 +418,7 @@ dialog.install-help ol { padding-left: 1.2rem; line-height: 1.6; }
    ===================================================================== */
 .market-ticker {
   --ticker-h: 46px;                      /* hauteur du bandeau : à ajuster ici */
-  position: relative; background: var(--panel); border-bottom: 1px solid var(--border);
+  position: relative; background: var(--bg); border-bottom: 1px solid var(--border);   /* même fond que le tableau de bord */
 }
 .market-ticker .mt-body { height: var(--ticker-h); overflow: hidden; padding-right: 2.1rem; }
 .market-ticker .tradingview-widget-container,
