@@ -40,9 +40,13 @@
       <button data-tab="symboles">💱 Symboles</button>
       <button data-tab="backtests">🧪 Backtests</button>
       <button data-tab="signaux">⚡ Signaux</button>
+      <button data-tab="analyse">🧭 Analyse technique</button>
       <button data-tab="journal">📜 Journal</button>
       <button data-tab="notifications">📣 Notifications</button>
     </nav>
+
+    <!-- Bandeau défilant des marchés (TradingView) : voir js/marketTicker.js -->
+    <div id="market-ticker" class="market-ticker" role="region" aria-label="Marchés en direct" hidden></div>
 
     <main class="container">
       <section data-panel="tableau"></section>
@@ -52,11 +56,13 @@
       <section data-panel="symboles" hidden></section>
       <section data-panel="backtests" hidden></section>
       <section data-panel="signaux" hidden></section>
+      <section data-panel="analyse" hidden></section>
       <section data-panel="journal" hidden></section>
       <section data-panel="notifications" hidden></section>
     </main>
   </div>
 
+  <script type="module" src="js/marketTicker.js"></script>
   <script type="module" src="js/admin.js"></script>
 </body>
 </html>

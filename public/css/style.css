@@ -411,3 +411,61 @@ dialog.install-help ol { padding-left: 1.2rem; line-height: 1.6; }
   .list-item.wrap-sm .main { flex-basis: 100%; }
   .list-item.wrap-sm .actions { width: 100%; justify-content: flex-end; }
 }
+
+/* =====================================================================
+   Bandeau des marchés (TradingView) + onglet admin « Analyse technique »
+   (ajouts : aucune règle existante n'est modifiée)
+   ===================================================================== */
+.market-ticker {
+  --ticker-h: 46px;                      /* hauteur du bandeau : à ajuster ici */
+  position: relative; background: var(--panel); border-bottom: 1px solid var(--border);
+}
+.market-ticker .mt-body { height: var(--ticker-h); overflow: hidden; padding-right: 2.1rem; }
+.market-ticker .tradingview-widget-container,
+.market-ticker .tradingview-widget-container__widget { height: 100%; }
+.market-ticker .mt-toggle {
+  position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); z-index: 1;
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+  border-radius: 999px; padding: .15rem .55rem; font: inherit; font-size: .75rem; cursor: pointer;
+}
+.market-ticker .mt-toggle:hover { color: var(--text); border-color: var(--accent-text); }
+.market-ticker.is-collapsed { height: 2rem; }
+.market-ticker.is-collapsed .mt-body { display: none; }
+.market-ticker.is-collapsed .mt-toggle { position: static; transform: none; margin: .3rem 1rem; }
+.tv-fail { margin: 0; padding: .6rem 1rem; font-size: .8rem; }
+@media (max-width: 520px) { .market-ticker { --ticker-h: 42px; } }
+
+.an-intro { margin: .25rem 0 .75rem; }
+.an-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 1.25rem; align-items: end; margin-top: .5rem; }
+.an-title { margin: 1rem 0 .5rem; }
+.an-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .75rem; }
+.an-grid-mtf { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.an-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.an-card.is-active { border: 1.5px solid var(--accent-text); }
+.an-grid-mtf .an-card { cursor: pointer; }
+.an-card-head { padding: .5rem .75rem; border-bottom: 1px solid var(--border); }
+.an-open {
+  display: flex; align-items: baseline; gap: .4rem; width: 100%; background: none; border: 0; padding: 0;
+  color: var(--text); font: inherit; text-align: left;
+}
+button.an-open { cursor: pointer; }
+button.an-open:hover b { color: var(--accent-text); }
+.an-open small { color: var(--muted); }
+.an-open span[aria-hidden] { margin-left: auto; color: var(--muted); }
+.an-host { width: 100%; }
+.an-chart-host { height: 540px; margin: .5rem 0; border-radius: 8px; overflow: hidden; }
+.an-chart-host .tradingview-widget-container,
+.an-chart-host .tradingview-widget-container__widget,
+.an-host .tradingview-widget-container,
+.an-host .tradingview-widget-container__widget { height: 100%; width: 100%; }
+.an-add { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: .5rem; margin: .5rem 0; }
+.an-tag { display: inline-flex; align-items: center; gap: .4rem; cursor: default; }
+.an-x { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; padding: 0 .1rem; }
+.an-x:hover { color: var(--sell); }
+.an-foot { margin: 0 0 1rem; }
+@media (max-width: 600px) {
+  .an-filters, .an-add { grid-template-columns: 1fr; }
+  .an-chart-host { height: 420px; }
+  .an-grid, .an-grid-mtf { grid-template-columns: 1fr; }
+}
+@media print { .market-ticker { display: none; } }

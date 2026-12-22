@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Market Alerts — Mon espace</title>
+  <meta name="theme-color" content="#0a1a33">
+  <!-- Applique le thème mémorisé AVANT l'affichage (évite un flash de couleur) -->
+  <script>try{if(localStorage.getItem("ma_theme")==="classique")document.documentElement.dataset.theme="classique"}catch(e){}</script>
+  <!-- Application installable (PWA) -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Market Alerts">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="application-name" content="Market Alerts">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="dot"></span> Market Alerts</div>
+      <div class="row">
+        <button id="bell" class="btn btn-sm bell" type="button" title="Messages">🔔<span class="count" hidden></span></button>
+        <button data-install class="btn btn-sm" type="button" hidden title="Installer l'application">📲 <span class="label">Installer</span></button>
+        <button id="theme-btn" class="btn btn-sm theme-btn" type="button"></button>
+        <a id="admin-link" class="btn btn-sm" href="admin.html" hidden>Admin</a>
+        <small id="who"></small>
+        <button id="logout" class="btn btn-sm" type="button" title="Déconnexion">⏻ <span class="label">Déconnexion</span></button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button data-tab="alertes">🎯 Alertes prix</button>
+      <button data-tab="strategies">📈 Stratégies</button>
+      <button data-tab="abonnement">⭐ Abonnement</button>
+      <button data-tab="notifications">🔔 Notifications</button>
+      <button data-tab="cle">🔑 Clé API</button>
+      <button data-tab="historique">🕘 Historique</button>
+      <button data-tab="messages">✉️ Messages</button>
+    </nav>
+
+    <main class="container">
+      <!-- Bandeau d'abonnement (fin proche, essai disponible) -->
+      <div id="sub-banner"></div>
+      <section data-panel="alertes"></section>
+      <section data-panel="strategies" hidden></section>
+      <section data-panel="abonnement" hidden></section>
+      <section data-panel="notifications" hidden></section>
+      <section data-panel="cle" hidden></section>
+      <section data-panel="historique" hidden></section>
+      <section data-panel="messages" hidden></section>
+    </main>
+
+    <!-- Téléphone : barre de navigation en bas (pouce), les autres onglets sont dans « Plus » -->
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button type="button" data-go="historique"><span class="ico">📡</span>Signaux</button>
+      <button type="button" data-go="alertes"><span class="ico">🎯</span>Alertes</button>
+      <button type="button" data-go="abonnement" data-abo><span class="ico">⭐</span>Abonnement</button>
+      <button type="button" data-go="strategies" data-sans-abo><span class="ico">📈</span>Stratégies</button>
+      <button type="button" data-more aria-expanded="false"><span class="ico">☰</span>Plus</button>
+    </nav>
+    <div class="more-sheet" hidden>
+      <button type="button" data-go="strategies" data-abo>📈 Stratégies</button>
+      <button type="button" data-go="notifications">🔔 Notifications</button>
+      <button type="button" data-go="cle">🔑 Clé API</button>
+      <button type="button" data-go="messages">✉️ Messages</button>
+      <a href="performances.html" data-abo>📊 Performances</a>
+      <a href="admin.html" data-admin hidden>🛠 Administration</a>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

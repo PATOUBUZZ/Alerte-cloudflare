@@ -42,6 +42,9 @@
       <button data-tab="messages">✉️ Messages</button>
     </nav>
 
+    <!-- Bandeau défilant des marchés (TradingView) : voir js/marketTicker.js -->
+    <div id="market-ticker" class="market-ticker" role="region" aria-label="Marchés en direct" hidden></div>
+
     <main class="container">
       <!-- Bandeau d'abonnement (fin proche, essai disponible) -->
       <div id="sub-banner"></div>
@@ -72,6 +75,7 @@
     </div>
   </div>
 
+  <script type="module" src="js/marketTicker.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

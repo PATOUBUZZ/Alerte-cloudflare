@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Market Alerts — Hors ligne</title>
+  <meta name="theme-color" content="#0a1a33">
+  <script>try{if(localStorage.getItem("ma_theme")==="classique")document.documentElement.dataset.theme="classique"}catch(e){}</script>
+  <link rel="icon" href="/icons/favicon-48.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Page affichée par le service worker quand il n'y a pas de connexion -->
+  <main class="login">
+    <div class="card" style="text-align:center">
+      <img src="/icons/icon-192.png" alt="" width="72" height="72" style="border-radius:18px">
+      <h1 style="margin:.75rem 0 .25rem">Pas de connexion</h1>
+      <p class="muted">Ton téléphone est hors ligne. Les alertes continuent d'arriver sur Telegram
+        et en notification dès que la connexion revient : le moteur tourne sans toi.</p>
+      <button class="btn btn-primary" type="button" onclick="location.href='/app.html'">Réessayer</button>
+    </div>
+  </main>
+  <script>addEventListener("online", function () { location.href = "/app.html"; });</script>
+</body>
+</html>

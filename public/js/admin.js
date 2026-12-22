@@ -13,6 +13,7 @@ import { requireAdmin } from "./guard.js";
 import { del, get, patch, post } from "./api.js";
 import { esc, fmtDate, setupTabs, toast, withBusy, KEY_STATUS } from "./ui.js";
 import { renderBacktests } from "./backtests.js";
+import { renderAnalyse } from "./analyse.js";
 import { renderBroadcasts } from "./adminBroadcasts.js";
 import { mountThemeButton, syncFromProfile } from "./theme.js";
 import { DEFAULT_PARAMS } from "./strategyDefaults.js";
@@ -323,6 +324,7 @@ async function renderLog(el) {
 const RENDERERS = {
   tableau: renderDashboard, utilisateurs: renderUsers, strategies: renderStrategies,
   symboles: renderSymbols, backtests: renderBacktests, signaux: renderSignals, journal: renderLog,
+  analyse: renderAnalyse,
   notifications: (el) => { const id = PRESELECT_USER; PRESELECT_USER = null; return renderBroadcasts(el, id); },
   abonnement: renderAdminAbonnement,
 };

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1a33">
+  <script>try{if(localStorage.getItem("ma_theme")==="classique")document.documentElement.dataset.theme="classique"}catch(e){}</script>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <meta name="robots" content="noindex">
+  <title>Reçu de paiement</title>
+</head>
+<body>
+  <main class="page">
+    <div class="row no-print" style="margin-bottom:1rem">
+      <a class="btn btn-sm" href="app.html#abonnement">← Mon espace</a><span class="spacer"></span>
+      <button class="btn btn-sm btn-primary" type="button" id="imprimer">🖨 Imprimer ou enregistrer en PDF</button>
+    </div>
+    <div class="card receipt" id="recu"><div class="empty">Chargement…</div></div>
+  </main>
+  <script type="module" src="js/recu.js"></script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Market Alerts — Connexion</title>
+  <meta name="theme-color" content="#0a1a33">
+  <!-- Applique le thème mémorisé AVANT l'affichage (évite un flash de couleur) -->
+  <script>try{if(localStorage.getItem("ma_theme")==="classique")document.documentElement.dataset.theme="classique"}catch(e){}</script>
+  <!-- Application installable (PWA) -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/favicon-48.png" sizes="48x48">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Market Alerts">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="application-name" content="Market Alerts">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ===== Page d'accueil du mode abonnement (CONFIG.MODE_ABONNEMENT = true) ===== -->
+  <div id="landing" class="landing" hidden>
+    <header class="land-top">
+      <div class="brand"><span class="dot"></span> <span data-nom>Market Alerts</span></div>
+      <span class="spacer"></span>
+      <a class="btn btn-sm" href="performances.html">📊 <span class="label">Performances</span></a>
+      <button id="theme-btn-land" class="btn btn-sm theme-btn" type="button"></button>
+    </header>
+
+    <section class="hero">
+      <h1>Des signaux de trading <em>clairs</em>,<br>prêts à exécuter</h1>
+      <p>Sens, prix d'entrée, stop loss et objectif envoyés sur Telegram et sur ton téléphone dès la clôture de la bougie.
+        Calculés par une stratégie testée, sans émotion.</p>
+      <div class="cta">
+        <div id="google-btn-hero" style="display:flex;justify-content:center;min-height:44px;width:100%;max-width:340px"></div>
+        <small class="muted" id="hero-essai">Connexion avec ton compte Gmail, sans mot de passe.</small>
+        <p id="status-hero" class="muted small"></p>
+        <button data-install class="btn btn-sm" type="button" hidden>📲 Installer l'application</button>
+      </div>
+    </section>
+
+    <section class="land-section" id="land-preuve" hidden>
+      <h2>Résultats réels des signaux envoyés</h2>
+      <div class="proof" id="proof"></div>
+      <p class="center small"><a href="performances.html">Voir le détail des performances →</a></p>
+    </section>
+
+    <section class="land-section">
+      <h2>À quoi ressemble un signal</h2>
+      <div class="card signal-demo">
+        <div class="row"><b>📉 VENTE · XAU/USD · M15</b><span class="spacer"></span><span class="badge sell">VENTE</span></div>
+        <div class="lv">
+          <span>Entrée ≈ 3 663.76</span><span>R:R 1:2.0</span>
+          <span class="sl">SL 3 677.53</span><span class="tp">TP 3 636.24</span>
+        </div>
+        <small class="muted">Exemple d'affichage. Reçu sur Telegram, en notification et dans l'application.</small>
+      </div>
+    </section>
+
+    <section class="land-section">
+      <h2>Comment ça marche</h2>
+      <div class="steps">
+        <div class="card"><b>Connecte-toi</b><p class="muted">Avec ton compte Gmail, en un clic. Lie Telegram et active les notifications.</p></div>
+        <div class="card"><b>Choisis ton offre</b><p class="muted">Paie en crypto (USDT…). La vérification est automatique.</p></div>
+        <div class="card"><b>Reçois les signaux</b><p class="muted">Entrée, stop et objectif en temps réel. Tu restes maître de tes décisions.</p></div>
+      </div>
+    </section>
+
+    <section class="land-section" id="land-offres" hidden>
+      <h2>Nos offres</h2>
+      <div class="plans" id="land-plans"></div>
+      <p class="center muted small" id="land-cryptos"></p>
+    </section>
+
+    <section class="land-section faq">
+      <h2>Questions fréquentes</h2>
+      <details><summary>Comment je reçois les signaux ?</summary>
+        <p>Sur Telegram (bot privé), en notification sur ton téléphone (application installable) et dans ton espace.</p></details>
+      <details><summary>Comment payer ?</summary>
+        <p>En cryptomonnaie, depuis ton portefeuille ou ta plateforme (Binance, etc.). Le site te donne l'adresse et le montant exact,
+          puis vérifie lui-même la transaction sur la blockchain.</p></details>
+      <details><summary>Que se passe-t-il à la fin de l'abonnement ?</summary>
+        <p>Tu es prévenu 3 jours puis 1 jour avant. Si tu renouvelles avant la fin, les jours restants s'ajoutent : tu ne perds rien.</p></details>
+      <details><summary>Les gains sont-ils garantis ?</summary>
+        <p>Non. Le trading comporte un risque de perte. Les signaux ne sont pas des conseils en investissement :
+          gère ton risque sur chaque position.</p></details>
+    </section>
+
+    <footer class="land-foot">
+      Les performances passées ne garantissent pas les résultats futurs. Le trading sur marge comporte un risque élevé de perte.
+      <br><a href="cgu.html">Conditions d'utilisation et avertissement sur les risques</a>
+    </footer>
+  </div>
+
+  <main class="login">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:1rem">
+        <div class="brand"><span class="dot"></span> Market Alerts</div>
+        <button id="theme-btn" class="btn btn-sm theme-btn" type="button"></button>
+      </div>
+      <h1>Connexion</h1>
+      <p class="muted">Alertes de prix Forex, Crypto et Indices sur Telegram et sur ton téléphone.
+        Aucun mot de passe : connecte-toi avec ton compte Gmail.</p>
+      <div id="google-btn" style="display:flex;justify-content:center;min-height:44px;margin-top:1rem"></div>
+      <p id="status" class="muted" style="text-align:center"></p>
+      <!-- Affiché seulement si l'application peut être installée (et ne l'est pas déjà) -->
+      <button data-install class="btn" type="button" hidden style="width:100%;margin-top:.5rem">📲 Installer l'application</button>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderGoogleButton } from "./js/auth.js";
+    import { loadProfile } from "./js/guard.js";
+    import { toast } from "./js/ui.js";
+    import { mountThemeButton } from "./js/theme.js";
+    import { initPwa } from "./js/pwa.js";
+    import { CONFIG } from "./js/config.js";
+    import { memoriserParrainDepuisUrl } from "./js/abonnementEtat.js";
+    import { renderLanding } from "./js/landing.js";
+
+    initPwa(); // service worker + bouton « Installer l'application »
+    memoriserParrainDepuisUrl(); // lien d'invitation ?parrain=CODE
+
+    mountThemeButton(document.getElementById("theme-btn")); // non connecté : mémorisé dans le navigateur
+    mountThemeButton(document.getElementById("theme-btn-land"));
+
+    // Déjà connecté → direction l'espace utilisateur
+    if (await loadProfile()) location.replace("app.html");
+
+    // Mode abonnement : page d'accueil avec les offres (sinon, la carte de connexion habituelle)
+    let googleBox = document.getElementById("google-btn");
+    let status = document.getElementById("status");
+    if (CONFIG.MODE_ABONNEMENT) {
+      document.getElementById("landing").hidden = false;
+      document.querySelector("main.login").hidden = true;
+      googleBox = document.getElementById("google-btn-hero");
+      status = document.getElementById("status-hero");
+      renderLanding().catch((err) => console.warn("Accueil :", err.message));
+    }
+
+    try {
+      await renderGoogleButton(
+        googleBox,
+        () => { status.textContent = "Connexion réussie…"; location.replace("app.html"); },
+        (err) => toast(err.message, "err"),
+      );
+    } catch (err) {
+      status.textContent = err.message;
+    }
+  </script>
+</body>
+</html>
