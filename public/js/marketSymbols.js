@@ -107,7 +107,7 @@ export function taConfig(symbol, tfId, height = 330) {
     interval: tfById(tfId).ta,
     width: "100%",
     height: String(height),
-    isTransparent: true,
+    isTransparent: false,       // fond uni : la graduation de la jauge reste lisible
     symbol,
     showIntervalTabs: false,
     displayMode: "single",
