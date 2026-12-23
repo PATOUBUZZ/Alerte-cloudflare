@@ -26,5 +26,5 @@ export const CONFIG = {
   // Admin > Abonnement > Réglages > « Ventes ouvertes » (côté serveur :
   // c'est lui qui autorise les paiements, sans redéployer le site).
   // ---------------------------------------------------------------------
-  MODE_ABONNEMENT: false,
+  MODE_ABONNEMENT: true,
 };
